@@ -1,35 +1,52 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import {BrowserRouter, Route, Routes} from "react-router-dom";
+import {Toaster} from "react-hot-toast";
+import Login from "./pages/Login.jsx";
+import AddSong from "./pages/AddSong.jsx";
+import ListSong from "./pages/ListSong.jsx";
+import AddAlbum from "./pages/AddAlbum.jsx";
+import ListAlbum from "./pages/ListAlbum.jsx";
+import {AuthProvider} from "./context/AuthContext.jsx";
+import ProtectedRoute from "./components/ProtectedRoute.jsx";
 
-function App() {
-  const [count, setCount] = useState(0)
 
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+const App = () => {
+    return (
+        <AuthProvider>
+            <BrowserRouter>
+                <Toaster position="top-center" />
+                <Routes>
+                    {/* Define your routes here */}
+                    <Route path="/login" element={<Login />} />
+                    <Route path="/add-song" element={
+                        <ProtectedRoute requireAdmin={true}>
+                            <AddSong />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/list-songs" element={
+                        <ProtectedRoute requireAdmin={true}>
+                            <ListSong />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/add-album" element={
+                        <ProtectedRoute requireAdmin={true}>
+                            <AddAlbum />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/list-albums" element={
+                        <ProtectedRoute requireAdmin={true}>
+                            <ListAlbum />
+                        </ProtectedRoute>
+                    } />
+                    <Route path="/" element={<Login />} />
+                    <Route path="*" element={
+                        <ProtectedRoute requireAdmin={true}>
+                            <AddSong />
+                        </ProtectedRoute>
+                    } />
+                </Routes>
+            </BrowserRouter>
+        </AuthProvider>
+    )
 }
 
-export default App
+export default App;
